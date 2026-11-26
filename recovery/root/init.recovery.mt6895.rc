@@ -1,6 +1,14 @@
 import /init.tee.rc
 import /init.device.rc
 
+# servicemanager only accepts framework fragments from /system/etc/vintf.
+# The AOSP health service installs a device fragment there, which makes the
+# whole framework manifest fail to parse and keeps keystore2 from registering.
+# Move it to the vendor manifest directory before servicemanager starts.
+on early-init
+    copy /system/etc/vintf/manifest/android.hardware.health-service.example.xml /vendor/etc/vintf/manifest/android.hardware.health-service.example.xml
+    rm /system/etc/vintf/manifest/android.hardware.health-service.example.xml
+
 on init
     setprop sys.usb.configfs 1
     setprop sys.usb.controller "11201000.usb0"
